@@ -4,6 +4,9 @@ import { createEngine } from '../lib/engine.mjs';
 const engine=createEngine();
 const headers={'Cache-Control':'no-store','Content-Type':'application/json','X-Content-Type-Options':'nosniff'};
 export async function GET(request) {
+ // Browsers label cross-site requests. An <img> or fetch on another site must not spend provider quota.
+ const site=request.headers.get('sec-fetch-site');
+ if(site&&site!=='same-origin'&&site!=='none')return Response.json({error:'Cross-site requests are not allowed.'},{status:403,headers});
  const url=new URL(request.url);
  const route=url.pathname==='/api/index'?url.searchParams.get('route'):url.pathname.replace(/^\/api\//,'');
  if(route==='status')return Response.json({usage:engine.usage(),quotaScope:'instance'}, {headers});

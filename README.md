@@ -85,3 +85,13 @@ Choose Anywhere or North America, South America, Europe, Africa, Asia or Oceania
 All timeframe presets now query actual departure dates instead of filtering monthly cheapest-date suggestions. Today/Tomorrow query one date; Next week and custom windows of up to seven days query every day. Longer windows sample seven evenly spaced dates including endpoints, limited to returns within 90 days. The checked dates and partial failures are displayed. Round trips use 3, 7 (default) or 14 nights; both sources are filtered to that stay.
 
 A search can consume up to seven SerpApi requests plus one Travelpayouts request. Each network request reserves quota. Date requests run with concurrency at most three after the first; completed dates survive errors/quota exhaustion and failed/unattempted dates are listed. Successful per-date responses cache for 15 minutes, including across budget changes. Monthly deals is an explicit one-request alternative. Neither mode is exhaustive flight inventory; Travelpayouts remains cached cheapest-fare data.
+
+## Audit fixes — November 30, 2026
+- `/api/*` rejects requests that the browser labels as coming from another site (`Sec-Fetch-Site`), so a page elsewhere cannot spend provider quota through a visitor's browser. Direct visits and the app's own requests are unaffected.
+- The maximum fare is no longer part of the provider search or the cache key. Changing only the budget re-uses the cached provider answer and filters it on the server, with no new provider requests.
+- A result with any failed or partial provider attempt is cached for 30 seconds instead of 15 minutes, so a retry can fetch the dates that failed.
+- The hidden custom-date fields are disabled unless **Custom range** is chosen, and out-of-range dates are reset when the airport changes. Previously an evening switch to an airport a day ahead could silently block the Search button.
+- `npm run test:live` now uses the one-request **Monthly deals** search for both checks.
+- Text is at least 12px, phone controls are at least 44px tall and 16px (no iOS focus zoom), control edges are lighter, and screen readers hear the result count instead of the whole fare list.
+
+**Still open — needs an owner decision.** The request counter lives in memory on each serverless instance and resets on a cold start, so it does not protect the monthly quota on a public deployment. A Vercel Firewall rate limit on `/api/explore` is the missing guard. The default search still uses up to seven SerpApi requests.

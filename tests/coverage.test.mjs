@@ -15,7 +15,7 @@ test('retired broader parameters never trigger multiple requests',async()=>{
 });
 test('local request ceiling prevents additional uncached requests',async()=>{
  let calls=0;const engine=createEngine({env:{SERPAPI_KEY:'fake',SERPAPI_MONTHLY_LIMIT:'1'},clock,fetcher:async()=>{calls++;return response({search_parameters:{currency:'USD'},destinations:[offer()]});}});
- const r=await engine.search({strategy:'deals',origin:'ATL'});assert.equal(calls,1);assert.equal(r.offers.length,1);const limited=await engine.search({strategy:'deals',origin:'ATL',budget:500});assert.equal(calls,1);assert.equal(limited.attempts[0].status,'local-quota');assert.equal(r.usage[0].used,1);
+ const r=await engine.search({strategy:'deals',origin:'ATL'});assert.equal(calls,1);assert.equal(r.offers.length,1);const limited=await engine.search({strategy:'deals',origin:'ATL',trip:'oneway'});assert.equal(calls,1);assert.equal(limited.attempts[0].status,'local-quota');assert.equal(r.usage[0].used,1);
 });
 test('Travelpayouts uses one page and reports a full provider page without local truncation',async()=>{
  const pages=[];const engine=createEngine({env:{TRAVELPAYOUTS_TOKEN:'fake'},clock,fetcher:async url=>{const page=new URL(url).searchParams.get('page');pages.push(page);return response({success:true,data:Array.from({length:page==='1'?1000:2},()=>({destination:'JFK',price:99,departure_at:'2026-11-03T12:00:00Z',return_at:'2026-11-10T12:00:00Z'}))});}});
@@ -29,4 +29,10 @@ test('serverless Web handler serves status and validates requests without filesy
 test('an empty matching set still reports all retrieved offers and filter exclusions',async()=>{
  const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async()=>response({search_parameters:{currency:'USD'},destinations:[offer(200),offer(300)]})});
  const r=await engine.search({strategy:'deals',origin:'ATL',budget:150});assert.equal(r.kind,'empty');assert.deepEqual(r.audit,{returned:2,matching:0,excluded:2,locallyTruncated:0});
+});
+test('changing only the budget re-uses the cached provider answer and filters locally',async()=>{
+ let calls=0;const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async()=>{calls++;return response({search_parameters:{currency:'USD'},destinations:[offer()]});}});
+ const all=await engine.search({strategy:'deals',origin:'ATL'});assert.equal(calls,1);assert.equal(all.offers.length,1);
+ const capped=await engine.search({strategy:'deals',origin:'ATL',budget:1});assert.equal(calls,1);assert.equal(capped.cached,true);assert.equal(capped.offers.length,0);assert.equal(capped.kind,'empty');assert.equal(capped.search.budget,1);
+ const roomy=await engine.search({strategy:'deals',origin:'ATL',budget:999999});assert.equal(calls,1);assert.equal(roomy.offers.length,1);
 });
