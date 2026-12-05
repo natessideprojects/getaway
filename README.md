@@ -95,3 +95,11 @@ A search can consume up to seven SerpApi requests plus one Travelpayouts request
 - Text is at least 12px, phone controls are at least 44px tall and 16px (no iOS focus zoom), control edges are lighter, and screen readers hear the result count instead of the whole fare list.
 
 **Still open — needs an owner decision.** The request counter lives in memory on each serverless instance and resets on a cold start, so it does not protect the monthly quota on a public deployment. A Vercel Firewall rate limit on `/api/explore` is the missing guard. The default search still uses up to seven SerpApi requests.
+
+## Concurrent Google + API sources
+
+All sources runs configured SerpApi, Travelpayouts and Google direct concurrently. The unofficial, keyless direct source is enabled by default (`GOOGLE_DIRECT_ENABLED=false` disables it); and still runs when API quotas are exhausted. It has no subscription quota counter, but Google may reject or rate limit it. No CAPTCHA solving, proxy rotation, browser impersonation or automatic network retries are used. Each source has its own failures and date coverage. Results keep the same board layout and source/freshness labels.
+
+Duplicate fare options with the same arrival airport, trip, dates, currency, price and carrier codes are collapsed when their known times, duration and stop count do not conflict. Source records remain attached. Different prices/carriers or conflicting known schedules remain separate; anonymous carrier records are not merged. This identifies duplicate fare suggestions, not independently verified identical flight numbers. Audit counts separately show filter exclusions and duplicates removed.
+
+Google round trips pin the request to the selected stay. Its outbound arrival date is never treated as the return date. The displayed return is calculated from the requested stay and visibly labeled requested; verify it on Google. The native Node adapter requires no Python installation on Vercel. `scripts/probe-google-direct.py` is an optional one-request research probe, with isolated dependencies in ignored `.runtime/`; it is not used by the app. See `THIRD_PARTY_NOTICES.md` for the Fli MIT notice.

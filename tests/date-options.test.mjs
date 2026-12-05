@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createEngine} from '../lib/engine.mjs';
+import {createEngine as actualEngine} from '../lib/engine.mjs';
+const createEngine=options=>actualEngine({...options,env:{GOOGLE_DIRECT_ENABLED:'false',...options?.env}});
 import {validate,addDays} from '../lib/search.mjs';
 import {departureDates} from '../public/search-plan.mjs';
 const clock=()=>new Date('2026-10-30T16:00Z');

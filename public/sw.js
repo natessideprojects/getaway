@@ -1,4 +1,4 @@
-const CACHE='getaway-shell-v5';
+const CACHE='getaway-shell-v6';
 const SHELL=['/','/index.html','/styles.css','/base.css','/app.mjs','/airports.mjs','/carriers.mjs','/regions.mjs','/search-plan.mjs','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

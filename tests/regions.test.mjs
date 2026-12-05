@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {validate,filterOffers} from '../lib/search.mjs';
-import {createEngine} from '../lib/engine.mjs';
+import {createEngine as actualEngine} from '../lib/engine.mjs';
+const createEngine=options=>actualEngine({...options,env:{GOOGLE_DIRECT_ENABLED:'false',...options?.env}});
 import {destinationGeography} from '../lib/geography.mjs';
 const clock=()=>new Date('2026-10-30T16:00Z');
 const airports={NA:'JFK',SA:'GRU',EU:'LHR',AF:'JNB',AS:'HND',OC:'SYD'};

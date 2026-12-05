@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createEngine} from '../lib/engine.mjs';
+import {createEngine as actualEngine} from '../lib/engine.mjs';
+const createEngine=options=>actualEngine({...options,env:{GOOGLE_DIRECT_ENABLED:'false',...options?.env}});
 import {GET} from '../api/index.mjs';
 const clock=()=>new Date('2026-10-30T16:00Z');
 const response=data=>({ok:true,status:200,json:async()=>data});
 const offer=(price=100)=>({name:'New York',destination_airport:{code:'JFK'},start_date:'2026-11-03',end_date:'2026-11-10',flight_price:price});
 test('no local truncation: every one of 501 matching offers survives normalization',async()=>{
  const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async()=>response({search_parameters:{currency:'USD'},destinations:Array.from({length:502},(_,i)=>offer(i))})});
- const r=await engine.search({strategy:'deals',origin:'ATL',budget:500});assert.equal(r.offers.length,501);assert.deepEqual(r.audit,{returned:502,matching:501,excluded:1,locallyTruncated:0});
+ const r=await engine.search({strategy:'deals',origin:'ATL',budget:500});assert.equal(r.offers.length,501);assert.deepEqual(r.audit,{returned:502,matching:501,excluded:1,duplicatesRemoved:0,locallyTruncated:0});
 });
 test('retired broader parameters never trigger multiple requests',async()=>{
  const durations=[];const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async url=>{durations.push(new URL(url).searchParams.get('travel_duration'));return response({search_parameters:{currency:'USD'},destinations:[offer()]});}});
@@ -28,7 +29,7 @@ test('serverless Web handler serves status and validates requests without filesy
 });
 test('an empty matching set still reports all retrieved offers and filter exclusions',async()=>{
  const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async()=>response({search_parameters:{currency:'USD'},destinations:[offer(200),offer(300)]})});
- const r=await engine.search({strategy:'deals',origin:'ATL',budget:150});assert.equal(r.kind,'empty');assert.deepEqual(r.audit,{returned:2,matching:0,excluded:2,locallyTruncated:0});
+ const r=await engine.search({strategy:'deals',origin:'ATL',budget:150});assert.equal(r.kind,'empty');assert.deepEqual(r.audit,{returned:2,matching:0,excluded:2,duplicatesRemoved:0,locallyTruncated:0});
 });
 test('changing only the budget re-uses the cached provider answer and filters locally',async()=>{
  let calls=0;const engine=createEngine({env:{SERPAPI_KEY:'fake'},clock,fetcher:async()=>{calls++;return response({search_parameters:{currency:'USD'},destinations:[offer()]});}});
