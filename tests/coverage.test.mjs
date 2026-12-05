@@ -23,7 +23,7 @@ test('Travelpayouts uses one page and reports a full provider page without local
  const r=await engine.search({strategy:'deals',origin:'ATL',coverage:'broad'});assert.deepEqual(pages,['1']);assert.equal(r.offers.length,1000);assert.equal(r.attempts.find(a=>a.provider==='Travelpayouts').discoveryRequests,1);assert.match(r.notes.join(' '),/additional cached records/);
 });
 test('serverless Web handler serves status and validates requests without filesystem writes',async()=>{
- const status=await GET(new Request('https://example.test/api/index?route=status'));assert.equal(status.status,200);assert.equal((await status.json()).quotaScope,'instance');
+ const status=await GET(new Request('https://example.test/api/index?route=status'));assert.equal(status.status,200);assert.equal((await status.json()).quotaScope,'provider-reported');
  const bad=await GET(new Request('https://example.test/api/index?route=explore&origin=BAD-CODE'));assert.equal(bad.status,400);assert.equal(bad.headers.get('cache-control'),'no-store');
  assert.equal((await GET(new Request('https://example.test/api/index?route=secret'))).status,404);
 });

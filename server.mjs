@@ -15,9 +15,9 @@ export function makeServer(engine=createEngine({storage:new URL('./.runtime/quot
     res.setHeader('Cache-Control','no-store'); res.setHeader('Content-Type','application/json');
     if(req.method!=='GET') {res.writeHead(405);return res.end(JSON.stringify({error:'GET required.'}));}
     const site=req.headers['sec-fetch-site'];if(site&&site!=='same-origin'&&site!=='none') {res.writeHead(403);return res.end(JSON.stringify({error:'Cross-site requests are not allowed.'}));}
-    if(url.pathname==='/api/status') return res.end(JSON.stringify({usage:engine.usage()}));
+    if(url.pathname==='/api/status') return res.end(JSON.stringify({usage:await engine.reportUsage()}));
     if(url.pathname!=='/api/explore') {res.writeHead(404);return res.end('{}');}
-    try {return res.end(JSON.stringify(await engine.search(Object.fromEntries(url.searchParams))));} catch(e) {res.writeHead(400);return res.end(JSON.stringify({error:e.message}));}
+    try {const result=await engine.search(Object.fromEntries(url.searchParams));result.usage=await engine.reportUsage({refreshSerp:!result.cached&&result.attempts.some(a=>a.provider==='SerpApi'&&a.discoveryRequests>0)});return res.end(JSON.stringify(result));} catch(e) {res.writeHead(400);return res.end(JSON.stringify({error:e.message}));}
    }
    if(!['GET','HEAD'].includes(req.method)) {res.writeHead(405);return res.end();}
    const name=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname.slice(1));

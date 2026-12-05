@@ -22,3 +22,5 @@ select option:checked{background-color:#f4cf48!important;color:#172017!important
 /* Audit 2026-11-30: control edges at 3:1 or better, phone-sized controls and no iOS focus zoom. */
 select,#install{border-color:#7d887d}
 @media(max-width:640px){input,select,button{font-size:16px!important}select,input,button,summary{min-height:44px!important}summary{display:flex;align-items:center}}
+
+#refresh-usage{margin:16px 0 8px;padding:9px 12px;background:#252d26;color:var(--yellow);border:1px solid var(--line);border-radius:3px;font:11px var(--mono)}.provider>span{min-width:0;line-height:1.7}
